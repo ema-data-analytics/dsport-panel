@@ -12,10 +12,10 @@
 :root{--rojo:#f26a2a;--rojo2:#d9561a;--vino:#111111;--amarillo:#ff8c42;--bg:#f4f4f5;--dim:#6b6b70;--line:#e4e4e7}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:#18181b}
-header{background:linear-gradient(90deg,var(--vino),var(--rojo));position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+header{background:#000;border-bottom:3px solid var(--rojo);position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .top{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 14px}
-.top .logo{background:#000;border-radius:10px;padding:0;display:flex;overflow:hidden}
-.top .logo img{height:52px}
+.top .logo{background:#000;padding:0;display:flex;flex-shrink:0}
+.top .logo img{height:84px;width:auto;display:block}
 .busq{flex:1;position:relative}.busq input{width:100%;border:none;border-radius:22px;padding:10px 14px 10px 38px;font-size:14px;outline:none}
 .busq i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#999}
 .tb{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
@@ -89,7 +89,7 @@ footer a{color:var(--amarillo)}
 .ficha .fb{padding:14px 16px;font-size:14px;line-height:1.55}
 .vid{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000;margin-bottom:12px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ffotos{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.ffotos img{height:150px;border-radius:8px}
-@media (max-width:640px){.top{flex-wrap:wrap}.top .logo img{height:38px}.busq{order:3;flex-basis:100%}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.pr{font-size:16px}.tb span{display:none}}
+@media (max-width:640px){.top{flex-wrap:wrap}.top .logo img{height:64px}.busq{order:3;flex-basis:100%}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.pr{font-size:16px}.tb span{display:none}}
 
 /* Banners del inicio: armados con las fotos de los productos del catálogo */
 .hero{position:relative;border-radius:16px;overflow:hidden;margin-bottom:16px;height:270px;background:var(--vino);box-shadow:0 6px 20px rgba(17,17,17,.18)}
