@@ -35,7 +35,7 @@ main{max-width:1240px;margin:0 auto;padding:16px 14px 100px}
 h2{font-size:17px;color:var(--vino);margin:14px 0 10px;border-left:4px solid var(--rojo);padding-left:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(17,17,17,.07);display:flex;flex-direction:column;position:relative}
-.ph{aspect-ratio:1/1;background:#fff8e0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph{aspect-ratio:1/1;background:#f4f4f5;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover}.ph img.nofoto{width:60%;height:auto;object-fit:contain;opacity:.35}
 .bd{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px}
 .bd span{font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;text-transform:uppercase}
@@ -64,9 +64,9 @@ i.fab{position:static;padding:0;margin:0;background:none;box-shadow:none;border-
 .dh button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
 .db{flex:1;overflow-y:auto;padding:12px 16px}
 .it{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.it img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#fff8e0}
+.it img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#f4f4f5}
 .it .t{flex:1;font-size:13px}.it .t b{display:block}
-.df{border-top:1px solid var(--line);padding:12px 16px;background:#fffaf0}
+.df{border-top:1px solid var(--line);padding:12px 16px;background:#fafafa}
 .tot{display:flex;justify-content:space-between;font-size:14px;padding:2px 0}.tot.g{font-size:20px;font-weight:800;color:var(--vino)}
 .fi{width:100%;border:1px solid #d4d4d8;border-radius:8px;padding:9px 10px;font-size:14px;margin-top:6px}
 label{font-size:12px;font-weight:700;color:var(--vino);display:block;margin-top:8px}
@@ -78,7 +78,7 @@ footer a{color:var(--amarillo)}
 .vacio{text-align:center;color:var(--dim);padding:40px}
 .sug{font-size:11px;color:var(--dim)}.sug b{color:var(--vino)}
 .quien{display:flex;gap:8px;margin:8px 0 4px}.quien .bt{flex:1;padding:10px 6px}
-.blt{font-size:12px;color:var(--vino);background:#fff4d6;border-radius:6px;padding:3px 7px;margin-top:4px;display:block;width:fit-content}.it .t small{color:var(--dim)}
+.blt{font-size:12px;color:var(--vino);background:#ffe2cc;border-radius:6px;padding:3px 7px;margin-top:4px;display:block;width:fit-content}.it .t small{color:var(--dim)}
 .sh{display:inline-flex;align-items:center;gap:5px;border:1px solid #25d366;background:#effcf3;color:#128c3e;font-weight:700;font-size:12px;border-radius:14px;padding:3px 10px;cursor:pointer;margin:6px 0 2px;align-self:flex-start}.sh:hover{background:#25d366;color:#fff}h2 .shc{margin:0 0 0 10px;vertical-align:middle;font-size:12px}
 .ppor{font-size:12px;font-weight:800;color:#555;margin-top:4px}.ppor b{color:#222}
 .mas{border:none;background:none;color:#1e6fb4;font-weight:700;font-size:12px;cursor:pointer;padding:0;text-align:left}
@@ -130,6 +130,14 @@ footer a{color:var(--amarillo)}
 .tabs button{flex:0 0 auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:7px 16px;font-weight:800;font-size:13px;cursor:pointer;display:flex;gap:6px;align-items:center}
 .tabs button.on{background:#fff;color:var(--vino);border-color:#fff}
 @media (max-width:640px){.tabs button{flex:1;justify-content:center}}
+/* DSport: talles y colores */
+.vs{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.vs .vc{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d4d4d8;cursor:pointer;padding:0}
+.vs .vc.on{box-shadow:0 0 0 2px var(--rojo)}
+.vs .vt{min-width:30px;padding:3px 7px;border-radius:6px;border:1px solid #d4d4d8;background:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.vs .vt.on{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.vs .vt.ag,.vs .vc.ag{opacity:.35;text-decoration:line-through}
+.vsel{font-size:12px;color:var(--dim);margin-top:2px}
 </style>
 </head>
 <body>
@@ -164,7 +172,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const nf = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const fmt = n => '$ ' + nf.format(Number(n || 0));
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-let PROD = [], T = {}, CAT = '', CARRO = {}, CATORD = {};
+let PROD = [], T = {}, CAT = '', CARRO = {}, CATORD = {}, VSEL = {};
 const catsDe = p => p.cats || [p.categoria];
 try { CARRO = JSON.parse(localStorage.getItem('gc_carro') || '{}'); } catch (e) { CARRO = {}; }
 // Lista que se está viendo: el catálogo abre siempre en Mayorista (sin usuario)
@@ -179,7 +187,7 @@ function ajustarBultos() { for (const id of Object.keys(CARRO)) { const b = bu(P
 const guardar = () => { try { localStorage.setItem('gc_carro', JSON.stringify(CARRO)); } catch (e) { } };
 
 async function cargar() {
-  const [{ data: t }, { data: p, error }, { data: ex }, { data: dsp }, { data: bim }, { data: nsa }, { data: dpb }, { data: ct2 }, { data: ppo }] = await Promise.all([sb.rpc('datos_tienda'), sb.rpc('catalogo_lista', { p_codigo: LISTA }), sb.rpc('catalogo_detalle'), sb.rpc('catalogo_display'), sb.rpc('catalogo_bajo_impacto'), sb.rpc('catalogo_no_salta'), sb.rpc('catalogo_bulto'), sb.rpc('catalogo_cat2'), sb.rpc('catalogo_precio_por')]);
+  const [{ data: t }, { data: p, error }, { data: ex }, { data: dsp }, { data: bim }, { data: nsa }, { data: dpb }, { data: ct2 }, { data: ppo }, { data: vrs }] = await Promise.all([sb.rpc('datos_tienda'), sb.rpc('catalogo_lista', { p_codigo: LISTA }), sb.rpc('catalogo_detalle'), sb.rpc('catalogo_display'), sb.rpc('catalogo_bajo_impacto'), sb.rpc('catalogo_no_salta'), sb.rpc('catalogo_bulto'), sb.rpc('catalogo_cat2'), sb.rpc('catalogo_precio_por'), sb.rpc('catalogo_variantes')]);
   if (error) { $('lista').innerHTML = '<div class="vacio">No pudimos cargar el catálogo. Probá de nuevo en un rato.</div>'; return; }
   T = t || {}; PROD = p || [];
   T.descuentos = (T.descuentos_listas || {})[LISTA] || []; // descuentos por monto de la lista que se ve
@@ -187,6 +195,7 @@ async function cargar() {
   const r2f = n => Math.round(Number(n) * 100) / 100;
   PROD.forEach(x => { if (x.muestra_iva_aparte) { const k = 1 + Number(x.iva_pct) / 100; x.precio = r2f(Number(x.precio) * k); if (x.precio_anterior) x.precio_anterior = r2f(Number(x.precio_anterior) * k); x.muestra_iva_aparte = false; } });
   const D = new Map((dsp || []).map(x => [x.producto_id, x.display])); const BI = new Set((bim || []).map(x => x.producto_id)); const NS = new Set((nsa || []).map(x => x.producto_id)); const DPB = new Map((dpb || []).map(x => [x.producto_id, x.displays_por_bulto])); const C2 = new Map((ct2 || []).map(x => [x.producto_id, x])); const PPO = new Map((ppo || []).map(x => [x.producto_id, x.texto])); CATORD = {}; PROD.forEach(q => { q.precio_por = PPO.get(q.producto_id) || null; const c2 = C2.get(q.producto_id); q.cats = [q.categoria]; CATORD[q.categoria] = q.categoria_orden; if (c2 && c2.categoria !== q.categoria) { q.cats.push(c2.categoria); CATORD[c2.categoria] = c2.categoria_orden; } q.displays_por_bulto = DPB.get(q.producto_id) || null; q.display = D.get(q.producto_id) || null; q.bajo_impacto = BI.has(q.producto_id); q.no_salta = NS.has(q.producto_id); });
+  const VR = new Map((vrs || []).map(x => [x.producto_id, x])); PROD.forEach(q => { const v = VR.get(q.producto_id); if (v) { q.modelo = v.modelo_codigo; q.talle = v.talle; q.talle_orden = v.talle_orden ?? 0; q.color = v.color; q.color_hex = v.color_hex; } });
   const X = new Map((ex || []).map(x => [x.producto_id, x])); PROD.forEach(q => { const x = X.get(q.producto_id); if (x) { q.video_url = x.video_url; q.info_adicional = x.info_adicional; } });
   heroArmar();
   for (const k of Object.keys(CARRO)) { const q = PROD.find(x => x.producto_id == k); if (!q || q.sin_stock) delete CARRO[k]; }
@@ -203,24 +212,53 @@ async function cargar() {
   pintar(); pintarCarro();
 }
 function foto(p) { return p.fotos && p.fotos[0] ? `<img src="${esc(p.fotos[0])}" alt="${esc(p.nombre)}" loading="lazy">` : '<img class="nofoto" src="img/logo.png" alt="">'; }
+// ---- DSport: cada talle-color es un artículo; en el catálogo se ven juntos en una sola tarjeta por modelo
+let CARD = null;
+const nomModelo = p => String(p.nombre).split(' · ')[0];
+const variantesDe = m => PROD.filter(x => x.modelo === m);
+function agruparModelos(l) {
+  const vistos = new Set(); const out = [];
+  for (const p of l) {
+    if (!p.modelo) { out.push(p); continue; }
+    if (vistos.has(p.modelo)) continue; vistos.add(p.modelo);
+    const vs = l.filter(x => x.modelo === p.modelo).sort((x, y) => String(x.color || '').localeCompare(String(y.color || '')) || (x.talle_orden - y.talle_orden));
+    const sel = vs.find(x => x.producto_id === VSEL[p.modelo]) || vs.find(x => !x.sin_stock) || vs[0];
+    out.push(sel);
+  }
+  return out;
+}
+function selVariantes(p) {
+  if (!p.modelo) return '';
+  const vs = variantesDe(p.modelo);
+  const colores = [...new Map(vs.filter(x => x.color).map(x => [x.color, x])).values()];
+  const talles = vs.filter(x => x.talle && (x.color || null) === (p.color || null)).sort((a, b) => a.talle_orden - b.talle_orden);
+  // al tocar un color se elige el mismo talle en ese color (o el primero con stock)
+  const destinoColor = c => { const xs = vs.filter(x => x.color === c); return (xs.find(x => x.talle === p.talle && !x.sin_stock) || xs.find(x => !x.sin_stock) || xs[0]).producto_id; };
+  const hc = colores.length > 1 || (colores.length === 1 && talles.length <= 1) ? `<div class="vs">${colores.map(x => `<button class="vc${x.color === p.color ? ' on' : ''}${vs.filter(y => y.color === x.color).every(y => y.sin_stock) ? ' ag' : ''}" title="${esc(x.color)}" style="background:${esc(x.color_hex || '#ffffff')}" data-vid="${destinoColor(x.color)}"></button>`).join('')}</div>` : '';
+  const ht = talles.length ? `<div class="vs">${talles.map(x => `<button class="vt${x.producto_id === p.producto_id ? ' on' : ''}${x.sin_stock ? ' ag' : ''}" title="${x.sin_stock ? 'Sin stock' : 'Talle ' + esc(x.talle)}" data-vid="${x.producto_id}">${esc(x.talle)}</button>`).join('')}</div>` : '';
+  return hc + ht + `<div class="vsel">${[p.color, p.talle ? 'Talle ' + p.talle : ''].filter(Boolean).map(esc).join(' · ')}</div>`;
+}
 function pintar() {
   const q = norm($('q').value); const o = $('orden').value;
   let l = PROD.filter(p => (!CAT || (CAT === '__of' ? p.es_oferta : catsDe(p).includes(CAT))) && (!q || norm(p.nombre + ' ' + p.codigo + ' ' + catsDe(p).join(' ') + ' ' + (p.descripcion || '')).includes(q)));
   if (o === 'menor') l.sort((a, b) => a.precio - b.precio); else if (o === 'mayor') l.sort((a, b) => b.precio - a.precio); else if (o === 'nombre') l.sort((a, b) => a.nombre.localeCompare(b.nombre));
   else l.sort((a, b) => a.categoria_orden - b.categoria_orden || a.categoria.localeCompare(b.categoria) || (b.destacado - a.destacado) || a.nombre.localeCompare(b.nombre));
+  l = agruparModelos(l);
   $('hero').style.display = !CAT && !q && $('hero').innerHTML ? '' : 'none';
   $('cuenta').textContent = l.length + ' productos';
   if (!l.length) { $('lista').innerHTML = '<div class="vacio">No encontramos productos con esa búsqueda.</div>'; return; }
-  const card = p => `<div class="card${p.no_salta ? ' ns' : ''}"><div class="ph">${foto(p)}</div><div class="bd">${p.es_oferta ? '<span class="b-of">Oferta</span>' : ''}${p.es_nuevo ? '<span class="b-nu">Nuevo</span>' : ''}${p.bajo_impacto ? '<span class="b-bi">Bajo impacto</span>' : ''}${p.es_outlet ? '<span class="b-ou">Outlet</span>' : ''}${p.sin_stock ? '<span class="b-ss">Sin stock</span>' : ''}</div>
-    <div class="info"><div class="nom">${esc(p.nombre)}</div><div class="cod">${esc(p.codigo)}</div>${p.no_salta ? '<div class="ns-txt ns-card"><i class="fas fa-triangle-exclamation"></i> No disponible en Salta</div>' : ''}${p.precio_anterior ? `<div class="ant">${fmt(p.precio_anterior)}</div>` : ''}${precioPor(p)}<div class="pr">${fmt(p.precio)}</div>${infoBulto(p)}${p.video_url || p.info_adicional || p.descripcion ? `<button class="mas" data-f="${p.producto_id}"><i class="fas fa-${p.video_url ? 'circle-play' : 'circle-info'}"></i>Ver más${p.video_url ? ' · video' : ''}</button>` : ''}
+  const card = p => `<div class="card${p.no_salta ? ' ns' : ''}"${p.modelo ? ` data-mod="${esc(p.modelo)}"` : ''}><div class="ph">${foto(p)}</div><div class="bd">${p.es_oferta ? '<span class="b-of">Oferta</span>' : ''}${p.es_nuevo ? '<span class="b-nu">Nuevo</span>' : ''}${p.bajo_impacto ? '<span class="b-bi">Bajo impacto</span>' : ''}${p.es_outlet ? '<span class="b-ou">Outlet</span>' : ''}${p.sin_stock ? '<span class="b-ss">Sin stock</span>' : ''}</div>
+    <div class="info"><div class="nom">${esc(p.modelo ? nomModelo(p) : p.nombre)}</div><div class="cod">${esc(p.codigo)}</div>${selVariantes(p)}${p.no_salta ? '<div class="ns-txt ns-card"><i class="fas fa-triangle-exclamation"></i> No disponible en Salta</div>' : ''}${p.precio_anterior ? `<div class="ant">${fmt(p.precio_anterior)}</div>` : ''}${precioPor(p)}<div class="pr">${fmt(p.precio)}</div>${infoBulto(p)}${p.video_url || p.info_adicional || p.descripcion ? `<button class="mas" data-f="${p.producto_id}"><i class="fas fa-${p.video_url ? 'circle-play' : 'circle-info'}"></i>Ver más${p.video_url ? ' · video' : ''}</button>` : ''}
     <button class="sh" data-s="${p.producto_id}" title="Compartir este producto"><i class="fas fa-share-nodes"></i> Compartir</button>
     <div class="add"><div class="qty"><button data-m="${p.producto_id}">−</button><input id="c${p.producto_id}" value="${enBultos(p.producto_id) || 1}" inputmode="numeric" title="${bu(p) > 1 ? 'Cantidad de bultos' : 'Cantidad'}"><button data-p="${p.producto_id}">+</button></div><button class="bt bt-r" data-a="${p.producto_id}" ${p.sin_stock ? 'disabled' : ''}>${p.sin_stock ? 'Sin stock' : CARRO[p.producto_id] ? '✓' : 'Agregar'}</button></div></div></div>`;
+  CARD = card;
   const shc = c => `<button class="sh shc" data-sc="${esc(c)}" title="Compartir el link de esta categoría"><i class="fas fa-share-nodes"></i> Compartir</button>`;
   if (!CAT && !q && o === 'cat') { const g = {}; l.forEach(p => catsDe(p).forEach(c => (g[c] = g[c] || []).push(p))); $('lista').innerHTML = Object.keys(g).sort((a, b) => (CATORD[a] ?? 999) - (CATORD[b] ?? 999) || a.localeCompare(b)).map(c => `<h2>${esc(c)} ${shc(c)}</h2><div class="grid">${g[c].map(card).join('')}</div>`).join(''); }
   else $('lista').innerHTML = (CAT && !q ? `<h2>${CAT === '__of' ? '🔥 Ofertas' : esc(CAT)} ${shc(CAT)}</h2>` : '') + `<div class="grid">${l.map(card).join('')}</div>`;
 }
 $('lista').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.vid) { const id = Number(b.dataset.vid); const p = PROD.find(x => x.producto_id === id); const cd = b.closest('.card'); if (p && cd && CARD) { VSEL[p.modelo] = id; cd.outerHTML = CARD(p); } return; }
   if (b.dataset.f) return ficha(Number(b.dataset.f));
   if (b.dataset.s) return compartir(Number(b.dataset.s));
   if (b.dataset.sc) return compartirCat(b.dataset.sc);
