@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Presupuesto · DSport</title>
+<link rel="icon" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#f26a2a;--vino:#111111;--amarillo:#ff8c42;--dim:#6b6b70;--line:#e4e4e7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:#f4f4f5;color:#18181b;padding:16px}
+.hoja{max-width:820px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.08);overflow:hidden}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;border-bottom:4px solid var(--amarillo);flex-wrap:wrap}
+.cab img{width:180px;max-width:45vw}
+.tit{text-align:right}.tit h1{color:var(--rojo);font-size:22px}.tit div{font-size:13px;color:var(--dim)}
+.cuerpo{padding:18px 22px}
+.est{display:inline-block;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:800;text-transform:uppercase;margin-top:4px}
+.ok{background:#dcfce7;color:#15803d}.no{background:#fee2e2;color:#b91c1c}.esp{background:#fff3c4;color:#8a6500}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+th{background:var(--vino);color:#fff;text-align:left;padding:8px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:8px;border-bottom:1px solid var(--line)}.r{text-align:right;white-space:nowrap}
+.tot{margin-left:auto;margin-top:14px;max-width:480px;font-size:14px;background:#fff8d6;border:1px solid #f5d76e;border-radius:10px;padding:10px 14px}
+.tot div{display:flex;justify-content:space-between;gap:14px;padding:2px 0}.tot div b{white-space:nowrap}.tot .dsc b,.tot .dsc span{color:#15803d}.tot .sub{font-weight:700}.tot .g span:last-child{white-space:nowrap}.tot .g{font-size:18px;gap:14px;font-weight:800;color:var(--vino);border-top:1px solid #f0d36a;margin-top:4px;padding-top:6px}
+.nota{font-size:13px;color:var(--dim);margin-top:14px;line-height:1.5}
+.acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:none;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.b1{background:var(--rojo);color:#fff}.b2{background:#25d366;color:#fff}
+.err{padding:40px;text-align:center;color:var(--dim)}
+@media print{body{background:#fff;padding:0}.hoja{box-shadow:none}.acc{display:none}}
+@media (max-width:560px){.tit{text-align:left}th:nth-child(1),td:nth-child(1){display:none}}
+.c{text-align:center}.of{display:inline-block;background:#d10000;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;letter-spacing:.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.marca{position:fixed;left:50%;top:50%;width:min(88vw,620px);transform:translate(-50%,-50%);opacity:.14;pointer-events:none;z-index:5}
+@media print{.marca{width:75%}}
+</style>
+</head>
+<body>
+<img class="marca" src="img/logo.png" alt="" aria-hidden="true">
+<div class="hoja" id="h"><div class="err">Cargando presupuesto…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const sb = window.supabase.createClient(LOCAL ? location.origin : 'https://xaeowgsnvnjdkkxiatbe.supabase.co', 'sb_publishable_IzWtvLDBDWval2bKfyRsPw_qeCz0Xm9', { auth: { persistSession: false } });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = n => '$ ' + nf.format(Number(n || 0));
+// Resumen de totales: mismo cálculo, orden y textos que el PDF del panel (calcResumen / totalesPdfOfertas)
+function desglose(d) {
+  const r2 = x => Math.round(x * 100) / 100, pc = x => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 3 }).format(Number(x)) + '%';
+  let lista = 0, conDesc = 0, ofer = 0; const ext = [];
+  for (const i of d.items || []) {
+    if (i.estado === 'anulado') continue;
+    const q = Number(i.cantidad), p = Number(i.precio_neto_unit), dl = Number(i.descuento_pct || 0) / 100, k = 1 + Number(i.iva_pct || 0) / 100;
+    if (/^CONC-/.test(i.codigo || '')) { ext.push([i.producto, r2(q * p * k)]); continue; }
+    if (i.es_oferta) { ofer += r2(q * p * (1 - dl) * k); continue; }
+    lista += r2(q * p * k); conDesc += r2(q * p * (1 - dl) * k);
+  }
+  lista = r2(lista); conDesc = r2(conDesc); ofer = r2(ofer);
+  const total = Number(d.total), sumExt = r2(ext.reduce((a, e) => a + e[1], 0));
+  let dLin = r2(lista - conDesc), dGen = r2(conDesc + ofer + sumExt - total);
+  if (Math.abs(dGen) < 0.05) { dLin = r2(dLin + dGen); dGen = 0; } // centavos de redondeo
+  const dcli = Number(d.descuento_cliente_pct || 0), dgen = Number(d.descuento_pct || 0);
+  const lGen = dgen > 0 && !dcli ? 'Descuento general (' + pc(dgen) + ')' : dcli > 0 && !dgen ? 'Descuento del cliente (' + pc(dcli) + ')' : dcli > 0 && dgen > 0 ? 'Descuento general (' + pc(dgen) + ') y del cliente (' + pc(dcli) + ')' : 'Descuento general';
+  const totDesc = r2(dLin + dGen), row = (l, v, c = '') => `<div class="${c}"><span>${l}</span><b>${v}</b></div>`;
+  let h = row('Subtotal de lista (sin descuentos)', fmt(lista));
+  if (dLin >= 0.01) h += row('Descuentos por línea', '- ' + fmt(dLin), 'dsc');
+  if (dGen >= 0.01) h += row(esc(lGen), '- ' + fmt(dGen), 'dsc'); else if (dGen <= -0.01) h += row('Ajuste', fmt(-dGen));
+  if (Math.abs(totDesc) >= 0.01) h += row('Total de descuentos', (totDesc > 0 ? '- ' : '') + fmt(Math.abs(totDesc)), 'dsc') + row('Subtotal con descuentos', fmt(r2(lista - totDesc)), 'sub');
+  if (ofer >= 0.01) h += row('Productos en oferta (precio final)', '+ ' + fmt(ofer));
+  ext.forEach(e => { h += row(esc(e[0]), (e[1] < 0 ? '- ' : '+ ') + fmt(Math.abs(e[1]))); });
+  return h + `<div class="g"><span>TOTAL DEL PRESUPUESTO</span><span>${fmt(total)}</span></div>`;
+}
+const fd = d => { const s = String(d || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const [y, m, x] = s.split('-'); return x + '/' + m + '/' + y; } return new Date(d).toLocaleDateString('es-AR'); };
+(async () => {
+  const t = new URLSearchParams(location.search).get('t');
+  const h = document.getElementById('h');
+  if (!t) { h.innerHTML = '<div class="err">Link inválido.</div>'; return; }
+  const { data: d, error } = await sb.rpc('ver_presupuesto', { p_token: t });
+  if (error || !d) { h.innerHTML = '<div class="err">No encontramos este presupuesto. Pedilo de nuevo por WhatsApp.</div>'; return; }
+  const ri = false; const e = d.empresa || {}; // al cliente: siempre precio final, sin texto de IVA
+  const est = { aceptado: ['ok', 'Aceptado'], rechazado: ['no', 'Rechazado'], vencido: ['no', 'Vencido'], anulado: ['no', 'Anulado'] }[d.estado] || ['esp', 'Vigente'];
+  const wa = String(e.whatsapp || '').replace(/\D/g, '');
+  h.innerHTML = `<div class="cab"><img src="img/logo.png" alt="DSport"><div class="tit"><h1>PRESUPUESTO</h1><div><b>${esc(d.numero)}</b>${d.version > 1 ? ' · versión ' + d.version : ''} · ${fd(d.fecha)}</div><div>Válido hasta el <b>${fd(d.valido_hasta)}</b></div><span class="est ${est[0]}">${est[1]}</span></div></div>
+  <div class="cuerpo"><div><b>Cliente:</b> ${esc(d.cliente.nombre)}</div>
+  <table><thead><tr><th>Código</th><th>Producto</th><th class="r">Cant.</th><th class="c">Cant. x display</th><th class="r">Precio</th><th class="r">Importe</th></tr></thead><tbody>
+  ${d.items.map(i => `<tr><td>${esc(i.codigo)}</td><td>${esc(i.producto)}${i.es_oferta ? ' <span class="of">OFERTA</span>' : ''}${Number(i.descuento_pct) ? ` <small>(-${nf.format(i.descuento_pct)}%)</small>` : ''}</td><td class="r">${Number(i.cantidad).toLocaleString('es-AR')}</td><td class="c">${esc(i.display || '')}</td><td class="r">${fmt(ri ? i.precio_neto_unit : i.precio_final_unit)}</td><td class="r">${fmt(ri ? i.subtotal_neto : i.total)}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="tot">${desglose(d)}</div>
+  <div class="nota">${d.nota ? esc(d.nota) + '<br>' : ''}Precios sujetos a disponibilidad de stock.<br>${esc(e.razon_social || 'DSport')}${e.direccion ? ' · ' + esc(e.direccion) : ''}${e.horarios ? ' · ' + esc(e.horarios) : ''}</div>
+  <div class="acc"><button class="btn b1" onclick="print()">⬇ Descargar / imprimir</button>${wa ? `<a class="btn b2" href="https://wa.me/${wa}?text=${encodeURIComponent('Hola! Quiero confirmar el presupuesto ' + d.numero + ' por ' + fmt(d.total))}" target="_blank">WhatsApp: confirmar</a>` : ''}</div></div>`;
+  document.title = 'Presupuesto ' + d.numero + ' · DSport';
+})();
+</script>
+</body>
+</html>
