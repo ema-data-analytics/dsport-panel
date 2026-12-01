@@ -16,7 +16,7 @@ button,input,select,textarea{font-family:inherit}
 #login-wrap{position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,#ffe2cc 0,#ff8c42 22%,#f26a2a 60%,#111111 100%);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
 .login-box{background:#fff;border-radius:16px;width:390px;max-width:100%;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .login-logo{text-align:center;margin-bottom:18px}
-.login-logo img{width:250px;max-width:100%}
+.login-logo img{width:250px;max-width:100%;background:#000;border-radius:14px;display:block;margin:0 auto}
 .login-logo-sub{font-size:11px;color:var(--rojo);letter-spacing:3px;text-transform:uppercase;font-weight:800;margin-top:6px}
 .login-err{background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;padding:9px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;display:none}
 .login-pie{text-align:center;font-size:11px;color:var(--dim);margin-top:14px}
@@ -25,7 +25,7 @@ button,input,select,textarea{font-family:inherit}
 #sidebar{width:236px;min-width:236px;background:linear-gradient(180deg,var(--vino) 0%,#000000 100%);display:flex;flex-direction:column;overflow-y:auto;transition:margin .2s}
 #main{flex:1;overflow-y:auto;background:var(--bg);min-width:0}
 .sb-logo{padding:12px;text-align:center;border-bottom:1px solid rgba(255,255,255,.1)}
-.sb-logo .lg{background:#fff;border-radius:10px;padding:8px 6px;display:block}
+.sb-logo{background:#000}.sb-logo .lg{background:#000;border-radius:10px;padding:0;display:block}
 .sb-logo img{width:100%;max-width:190px;display:block;margin:0 auto}
 .sb-logo-sub{font-size:9px;color:var(--amarillo);letter-spacing:2px;text-transform:uppercase;font-weight:800;margin-top:8px}
 .sb-user{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);display:flex;align-items:center;gap:8px}

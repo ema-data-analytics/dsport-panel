@@ -35,7 +35,7 @@ td{padding:8px;border-bottom:1px solid var(--line)}.r{text-align:right;white-spa
 </style>
 </head>
 <body>
-<img class="marca" src="img/logo.png" alt="" aria-hidden="true">
+<img class="marca" src="img/logo_pdf.png" alt="" aria-hidden="true">
 <div class="hoja" id="h"><div class="err">Cargando presupuesto…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -80,7 +80,7 @@ const fd = d => { const s = String(d || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) 
   const ri = false; const e = d.empresa || {}; // al cliente: siempre precio final, sin texto de IVA
   const est = { aceptado: ['ok', 'Aceptado'], rechazado: ['no', 'Rechazado'], vencido: ['no', 'Vencido'], anulado: ['no', 'Anulado'] }[d.estado] || ['esp', 'Vigente'];
   const wa = String(e.whatsapp || '').replace(/\D/g, '');
-  h.innerHTML = `<div class="cab"><img src="img/logo.png" alt="DSport"><div class="tit"><h1>PRESUPUESTO</h1><div><b>${esc(d.numero)}</b>${d.version > 1 ? ' · versión ' + d.version : ''} · ${fd(d.fecha)}</div><div>Válido hasta el <b>${fd(d.valido_hasta)}</b></div><span class="est ${est[0]}">${est[1]}</span></div></div>
+  h.innerHTML = `<div class="cab"><img src="img/logo_pdf.png" alt="DSport"><div class="tit"><h1>PRESUPUESTO</h1><div><b>${esc(d.numero)}</b>${d.version > 1 ? ' · versión ' + d.version : ''} · ${fd(d.fecha)}</div><div>Válido hasta el <b>${fd(d.valido_hasta)}</b></div><span class="est ${est[0]}">${est[1]}</span></div></div>
   <div class="cuerpo"><div><b>Cliente:</b> ${esc(d.cliente.nombre)}</div>
   <table><thead><tr><th>Código</th><th>Producto</th><th class="r">Cant.</th><th class="c">Cant. x display</th><th class="r">Precio</th><th class="r">Importe</th></tr></thead><tbody>
   ${d.items.map(i => `<tr><td>${esc(i.codigo)}</td><td>${esc(i.producto)}${i.es_oferta ? ' <span class="of">OFERTA</span>' : ''}${Number(i.descuento_pct) ? ` <small>(-${nf.format(i.descuento_pct)}%)</small>` : ''}</td><td class="r">${Number(i.cantidad).toLocaleString('es-AR')}</td><td class="c">${esc(i.display || '')}</td><td class="r">${fmt(ri ? i.precio_neto_unit : i.precio_final_unit)}</td><td class="r">${fmt(ri ? i.subtotal_neto : i.total)}</td></tr>`).join('')}

@@ -263,7 +263,7 @@ function buscador(contenedor, opt) {
 
 /* ---------- PDF y Excel ---------- */
 async function cargarLogo() {
-  try { const b = await (await fetch('img/logo.png')).blob(); LOGO = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); } catch (e) { LOGO = null; }
+  try { const b = await (await fetch('img/logo_pdf.png')).blob(); LOGO = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); } catch (e) { LOGO = null; }
 }
 function pdfNew(titulo, subtitulo = '', horizontal = false) {
   const { jsPDF } = window.jspdf;
