@@ -45,10 +45,11 @@ abmEditar = function (clave, id) {
   CAMPOS_PRODUCTO.splice(k < 0 ? CAMPOS_PRODUCTO.length : k, 0,
     { k: 'secciones', l: 'Rubros de la tienda', t: 'chips', ancho: 1, op: () => SEC.filter(s => s.estado === 'activa').map(s => [s.id, s.nombre]), ayuda: 'En qué rubros del menú de la tienda aparece (puede estar en varios). Sin tildar = solo aparece en "Todo".' },
     { k: 'genero', l: 'Para', t: 'sel', op: [['Mujer', 'Mujer'], ['Hombre', 'Hombre'], ['Unisex', 'Unisex'], ['Niños', 'Niños']], vacio: 'Sin especificar', ayuda: 'Filtro Mujer / Hombre de la tienda.' });
+  const cv = CAMPOS_PRODUCTO.find(c => c.k === 'video_url'); if (cv) cv.ayuda = 'Opcional. Link de YouTube: el video se ve dentro de la ficha de la tienda, junto a las fotos.';
   const kf = CAMPOS_PRODUCTO.findIndex(c => c.k === 'fotos');
   CAMPOS_PRODUCTO.splice(kf < 0 ? CAMPOS_PRODUCTO.length : kf + 1, 0,
     { k: '_fotos_color', l: 'Usar estas fotos en todos los talles del mismo color', t: 'bool', def: true, ancho: 1, dueno: 1, ayuda: 'Subís la foto una vez y queda en S, M, L… del mismo color.' },
-    { k: '_copiar_modelo', l: 'Aplicar descripción, rubros de la tienda, "Para", categoría y etiquetas (nuevo, destacado, outlet) a todos los talles y colores del modelo', t: 'bool', def: true, ancho: 1, dueno: 1 });
+    { k: '_copiar_modelo', l: 'Aplicar descripción, video, rubros de la tienda, "Para", categoría y etiquetas (nuevo, destacado, outlet) a todos los talles y colores del modelo', t: 'bool', def: true, ancho: 1, dueno: 1 });
 })();
 const _formHtmlTienda = formHtml;
 formHtml = function (campos, v = {}, pref = 'fm') {
@@ -75,6 +76,7 @@ formLeer = function (campos, v = {}, pref = 'fm') {
 let TIENDA_FLAGS = null;
 const _rpcTienda = rpc;
 rpc = async function (fn, args = {}, op) {
+  if (fn === 'guardar_producto' && args && args.p && args.p.video_url && !ytId(args.p.video_url)) { const m = 'El video tiene que ser un link de YouTube (ej: https://www.youtube.com/watch?v=...).'; toast(m, 'r', 6000); throw new Error(m); }
   if (fn === 'guardar_producto' && args && args.p && ('_copiar_modelo' in args.p || '_fotos_color' in args.p)) {
     const f = { copiar: !!args.p._copiar_modelo, fotos: !!args.p._fotos_color }; delete args.p._copiar_modelo; delete args.p._fotos_color;
     const id = await _rpcTienda(fn, args, op); TIENDA_FLAGS = { ...f, id };
@@ -102,6 +104,8 @@ PAGINAS.productos = async () => {
   const bar = document.querySelector('.page-hdr .flex.gap2'); if (!bar) return;
   bar.insertAdjacentHTML('afterbegin', `<button class="btn btn-g" onclick="importarPlanilla()"><i class="fas fa-file-import"></i> Importar planilla de carga</button>`);
 };
+// Saca el código del video de un link de YouTube (watch?v=, youtu.be/, shorts/, embed/). Null si no es de YouTube.
+function ytId(u) { const m = String(u || '').trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; }
 const IMP = { s: v => v == null ? '' : String(typeof v === 'number' && Number.isInteger(v) ? v : v).trim(),
   num(v) { let x = IMP.s(v); if (x === '') return null; if (typeof v === 'number') return v; x = x.replace(/\$/g, '').replace(/\s/g, ''); if (x.includes(',')) x = x.replace(/\./g, '').replace(',', '.'); const n = Number(x); if (!isFinite(n)) throw new Error('num'); return n; },
   sn: v => ['SI', 'SÍ', 'S', 'X', '1'].includes(IMP.s(v).toUpperCase()) };
@@ -120,7 +124,7 @@ function importarLeer(wb, archivos) {
   const secs = SEC.filter(s => s.estado === 'activa').map(s => s.nombre.toLowerCase());
   const errores = [], avisos = [], filas = [];
   hp.forEach((r, k) => {
-    const fila = k + 2; r = r.concat(Array(22).fill(null));
+    const fila = k + 2; r = r.concat(Array(23).fill(null));
     if (![0, 1, 2, 3, 4, 9].some(i => S(r[i])) || S(r[0]).toUpperCase().startsWith('EJEMPLO:')) return;
     const e = []; const mod = S(r[0]).toUpperCase().replace(/\s/g, ''), nom = S(r[1]), rub = S(r[2]), col = S(r[3]), tal = S(r[4]);
     if (!mod) e.push('falta el código del modelo'); else if (!/^[A-Z0-9][A-Z0-9._/-]*$/.test(mod)) e.push('el código del modelo tiene caracteres no permitidos (solo letras, números, punto, guion o barra)');
@@ -138,17 +142,20 @@ function importarLeer(wb, archivos) {
     sec.forEach(x => { if (!secs.includes(x.toLowerCase())) e.push(`el rubro de la tienda "${x}" no existe (cargalo en Maestros → Rubros de la tienda)`); });
     const gen = S(r[21]); const genOk = { mujer: 'Mujer', hombre: 'Hombre', unisex: 'Unisex', 'niños': 'Niños', ninos: 'Niños' }[gen.toLowerCase()];
     if (gen && !genOk) e.push('"Para" tiene que ser Mujer, Hombre, Unisex o Niños');
+    const video = S(r[22]); if (video && !ytId(video)) e.push('el video tiene que ser un link de YouTube (ej: https://www.youtube.com/watch?v=...)');
     const c = col ? colores[col.toLowerCase()] : null, t = tal ? talles[tal.toLowerCase()] : null;
     const codigo = mod + (c ? '-' + c.codigo : '') + (t ? '-' + t.nombre.toUpperCase().replace(/\s/g, '') : '');
     if (e.length) { errores.push({ fila, codigo, errores: e }); return; }
     filas.push({ fila, codigo, nombre: nom + (c ? ' · ' + c.nombre : '') + (t ? ' · ' + t.nombre : ''), modelo: mod, nombre_modelo: nom, rubro: rub, color: c ? c.nombre : null, talle: t ? t.nombre : null,
       descripcion: S(r[6]) || null, proveedor: prov || null, costo: cos, pmin, pmay, iva: { 21: 1, 10.5: 2, 0: 3 }[iva == null ? 21 : iva], stock: Math.trunc(st || 0), barras: S(r[13]) || null,
-      nuevo: IMP.sn(r[14]), destacado: IMP.sn(r[15]), outlet: IMP.sn(r[16]), fotos: [r[17], r[18], r[19]].map(S).filter(Boolean), secciones: sec, genero: genOk || null });
+      nuevo: IMP.sn(r[14]), destacado: IMP.sn(r[15]), outlet: IMP.sn(r[16]), fotos: [r[17], r[18], r[19]].map(S).filter(Boolean), secciones: sec, genero: genOk || null, video: video || null });
   });
   const vistos = {}; filas.forEach(f => { if (vistos[f.codigo]) errores.push({ fila: f.fila, codigo: f.codigo, errores: [`código repetido (también en la fila ${vistos[f.codigo]})`] }); else vistos[f.codigo] = f.fila; });
   const mods = {}; filas.forEach(f => { const m = mods[f.modelo] = mods[f.modelo] || f; if (m !== f && (m.nombre_modelo !== f.nombre_modelo || m.rubro.toLowerCase() !== f.rubro.toLowerCase())) errores.push({ fila: f.fila, codigo: f.codigo, errores: [`el modelo ${f.modelo} tiene otro nombre o categoría en la fila ${m.fila}`] }); });
   const malas = new Set(errores.map(x => x.fila)); const ok = filas.filter(f => !malas.has(f.fila));
   ok.forEach(f => { if (!f.fotos.length) { const o = ok.find(g => g.modelo === f.modelo && g.color === f.color && g.fotos.length); if (o) f.fotos = o.fotos; } });
+  // el video es del modelo: alcanza con ponerlo en una fila
+  ok.forEach(f => { if (!f.video) { const o = ok.find(g => g.modelo === f.modelo && g.video); if (o) f.video = o.video; } });
   // fotos por nombre de archivo: tienen que estar entre los archivos elegidos
   const porNombre = {}; (archivos || []).forEach(a => { porNombre[a.name.toLowerCase()] = a; porNombre[a.name.toLowerCase().replace(/\.[^.]+$/, '')] = a; });
   const faltan = new Set();
@@ -194,7 +201,7 @@ function importarPlanilla() {
       h = `<div class="alert ${nuevos ? 'al-g' : 'al-w'}"><b>Se van a cargar ${nuevos} artículo${nuevos === 1 ? '' : 's'}</b> de ${x.modelos} modelo${x.modelos === 1 ? '' : 's'}, con ${x.fotos} foto${x.fotos === 1 ? '' : 's'} y ${fmtN(x.unidades_stock)} unidades de stock inicial.`
         + (x.categorias_nuevas ? ` Se crean ${x.categorias_nuevas} categoría${x.categorias_nuevas === 1 ? '' : 's'} nueva${x.categorias_nuevas === 1 ? '' : 's'}.` : '') + (x.proveedores_nuevos ? ` Se crean ${x.proveedores_nuevos} proveedor${x.proveedores_nuevos === 1 ? '' : 'es'} nuevo${x.proveedores_nuevos === 1 ? '' : 's'}.` : '')
         + (x.ya_existian.length ? `<br>Ya existían y <b>no se tocan</b>: ${x.ya_existian.length} (${esc(x.ya_existian.slice(0, 8).join(', '))}${x.ya_existian.length > 8 ? '…' : ''}).` : '') + '</div>' + h;
-      h += `<div class="panel"><table><thead><tr><th>Fila</th><th>Código</th><th>Artículo</th><th>Categoría</th><th>Rubros tienda</th><th class="tr">Precio</th><th class="tr">Stock</th><th class="tr">Fotos</th></tr></thead><tbody>${payload.filas.slice(0, 60).map(f => `<tr><td>${f.fila}</td><td class="mono">${esc(f.codigo)}${x.ya_existian.includes(f.codigo) ? ' <span class="badge ba">ya existe</span>' : ''}</td><td>${esc(f.nombre)}</td><td>${esc(f.rubro)}</td><td>${esc(f.secciones.join(', '))}</td><td class="tr mono">${fmt(f.pmin)}</td><td class="tr mono">${f.stock}</td><td class="tr">${f.fotos.length}</td></tr>`).join('')}</tbody></table>${payload.filas.length > 60 ? `<div class="ss" style="padding:8px">…y ${payload.filas.length - 60} filas más.</div>` : ''}</div>`;
+      h += `<div class="panel"><table><thead><tr><th>Fila</th><th>Código</th><th>Artículo</th><th>Categoría</th><th>Rubros tienda</th><th class="tr">Precio</th><th class="tr">Stock</th><th class="tr">Fotos</th><th>Video</th></tr></thead><tbody>${payload.filas.slice(0, 60).map(f => `<tr><td>${f.fila}</td><td class="mono">${esc(f.codigo)}${x.ya_existian.includes(f.codigo) ? ' <span class="badge ba">ya existe</span>' : ''}</td><td>${esc(f.nombre)}</td><td>${esc(f.rubro)}</td><td>${esc(f.secciones.join(', '))}</td><td class="tr mono">${fmt(f.pmin)}</td><td class="tr mono">${f.stock}</td><td class="tr">${f.fotos.length}</td><td>${f.video ? '<i class="fas fa-circle-play" style="color:#c00"></i> sí' : ''}</td></tr>`).join('')}</tbody></table>${payload.filas.length > 60 ? `<div class="ss" style="padding:8px">…y ${payload.filas.length - 60} filas más.</div>` : ''}</div>`;
       res.innerHTML = h; $(mid + '_ok').disabled = !nuevos;
     } catch (e) { res.innerHTML = `<div class="alert al-r">No se pudo leer la planilla: ${esc(e.message || e)}</div>`; }
     b.disabled = false;

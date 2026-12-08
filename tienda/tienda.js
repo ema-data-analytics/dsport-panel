@@ -110,6 +110,9 @@ function migas(items) { return '<nav class="migas" aria-label="Ubicación">' + i
 function waNum() { return String(EMP.whatsapp || '').replace(/\D/g, ''); }
 
 var SEL = { col: null, talle: null, cant: 1, foto: 0 };
+// Video del producto: link de YouTube cargado en el panel. Se reproduce dentro de la ficha, junto a las fotos.
+function ytId(u) { var m = String(u || '').trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; }
+function videoHTML(id) { return '<iframe class="pr-vid" src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="Video del producto" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; }
 function vistaProducto(p) {
   SEL = { col: (p.cols.filter(function (c) { return !c.agotado; })[0] || p.cols[0]).key, talle: null, cant: 1, foto: 0 };
   var d = discPorId(p.disc[0]); var cat = catPorId(p.cat);
@@ -131,7 +134,7 @@ function vistaProducto(p) {
     '<ul class="ficha-datos"><li><b>Retiro en el local</b> o envío a coordinar</li>' + (EMP.whatsapp ? '<li><b>Consultas</b> por WhatsApp: <a href="https://wa.me/' + waNum() + '" target="_blank" rel="noopener">' + esc(EMP.whatsapp) + '</a></li>' : '') + '</ul>' +
     (p.desc ? '<div class="ficha-desc"><h2>Descripción</h2><p>' + esc(p.desc).replace(/\n/g, '<br>') + '</p></div>' : '') +
     (p.info ? '<div class="ficha-desc"><h2>Más información</h2><p>' + esc(p.info).replace(/\n/g, '<br>') + '</p></div>' : '') +
-    (p.video ? '<div class="ficha-desc"><a class="btn btn-sec" href="' + esc(p.video) + '" target="_blank" rel="noopener">Ver video</a></div>' : '') + '</div></div>' +
+    (ytId(p.video) ? '<div class="ficha-desc"><button class="btn btn-sec" id="ver-video" type="button">▶ Ver video</button></div>' : p.video ? '<div class="ficha-desc"><a class="btn btn-sec" href="' + esc(p.video) + '" target="_blank" rel="noopener">Ver video</a></div>' : '') + '</div></div>' +
     (rel.length ? '<div class="rel"><h2 class="rel-t">' + (d ? 'También en ' + esc(d.nom) : 'Te puede interesar') + '</h2>' + fila(rel) + '</div>' : '') + '</section>';
 }
 function pintarTalles(p) {
@@ -141,18 +144,21 @@ function pintarTalles(p) {
   $$('.sw-b').forEach(function (b) { b.classList.toggle('on', b.dataset.col === SEL.col); });
   $$('.mini').forEach(function (b) { b.classList.toggle('on', b.dataset.col === SEL.col); });
   var f = fotosDe(p, SEL.col), ff = $('#ficha-fotos');
-  if (ff) ff.innerHTML = f.length > 1 ? f.map(function (u, i) { return '<button class="ff-b' + (i === SEL.foto ? ' on' : '') + '" data-f="' + i + '"><img src="' + esc(u) + '" alt="" loading="lazy"></button>'; }).join('') : '';
+  var yt = ytId(p.video);
+  if (ff) ff.innerHTML = (f.length > 1 || yt) ? f.map(function (u, i) { return '<button class="ff-b' + (i === SEL.foto ? ' on' : '') + '" data-f="' + i + '" aria-label="Foto ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy"></button>'; }).join('') +
+    (yt ? '<button class="ff-b ff-v' + (SEL.foto === 'v' ? ' on' : '') + '" data-f="v" aria-label="Ver video"><img src="https://i.ytimg.com/vi/' + yt + '/mqdefault.jpg" alt="" loading="lazy"><span class="ff-play">▶</span></button>' : '') : '';
   var t = SEL.talle && talleDe(p, SEL.col, SEL.talle); if ($('#ficha-pr')) $('#ficha-pr').innerHTML = precioHTML(p, t ? Number(t.precio) : null);
 }
 function activarProducto(p) {
   pintarTalles(p);
-  var mostrar = function () { var box = $('#ficha-img'); box.classList.remove('cambia'); void box.offsetWidth; box.classList.add('cambia'); box.innerHTML = prenda(p, SEL.col, null, SEL.foto) + badgeHTML(p); };
+  var mostrar = function () { var box = $('#ficha-img'); box.classList.remove('cambia'); void box.offsetWidth; box.classList.add('cambia'); var yt = SEL.foto === 'v' && ytId(p.video); box.classList.toggle('con-video', !!yt); box.innerHTML = yt ? videoHTML(yt) : prenda(p, SEL.col, null, SEL.foto) + badgeHTML(p); };
   var cambiarColor = function (c) {
     SEL.col = c; SEL.foto = 0; if (SEL.talle && agotado(p, c, SEL.talle)) { SEL.talle = null; if ($('#talle-nom')) $('#talle-nom').textContent = 'elegí uno'; }
     mostrar(); if ($('#col-nom')) $('#col-nom').textContent = COLORES[c][0]; pintarTalles(p);
   };
   $$('.sw-b, .mini').forEach(function (b) { b.onclick = function () { cambiarColor(b.dataset.col); }; });
-  if ($('#ficha-fotos')) $('#ficha-fotos').onclick = function (e) { var b = e.target.closest('.ff-b'); if (!b) return; SEL.foto = +b.dataset.f; mostrar(); pintarTalles(p); };
+  if ($('#ficha-fotos')) $('#ficha-fotos').onclick = function (e) { var b = e.target.closest('.ff-b'); if (!b) return; SEL.foto = b.dataset.f === 'v' ? 'v' : +b.dataset.f; mostrar(); pintarTalles(p); };
+  if ($('#ver-video')) $('#ver-video').onclick = function () { SEL.foto = 'v'; mostrar(); pintarTalles(p); var g = $('#ficha-img'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   if ($('#talles')) $('#talles').onclick = function (e) { var b = e.target.closest('.tl-b'); if (!b || b.disabled) return; SEL.talle = b.dataset.t; $('#talle-nom').textContent = SEL.talle; $('#ficha-err').hidden = true; pintarTalles(p); };
   $$('.cant button').forEach(function (b) { b.onclick = function () { SEL.cant = Math.max(1, Math.min(20, SEL.cant + +b.dataset.c)); $('#cant').textContent = SEL.cant; }; });
   if ($('#agregar')) $('#agregar').onclick = function () {
